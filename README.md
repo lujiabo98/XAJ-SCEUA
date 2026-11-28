@@ -18,6 +18,22 @@
 6. 点击 本地Windows调试器 ，即可运行SCE-UA自动优化程序
 ![在这里插入图片描述](https://img-blog.csdnimg.cn/aa35655bbef241cb9370a5f142fed68e.png?x-oss-process=image/watermark,type_d3F5LXplbmhlaQ,shadow_50,text_Q1NETiBA6LWW5Lqm5peg,size_20,color_FFFFFF,t_70,g_se,x_16#pic_center)
 
+## 小时尺度运行与校验
+
+`time.txt` 填每一计算步的小时数（例如 `1`、`6` 或 `24`）。`P.txt` 和 `EM.txt` 每行给出该时段累计的降水和水面蒸发量，单位均为 mm。模型按照 `Q = R × F / (3.6 × Δt)` 将单位面积径流深转换为 m³/s，其中 `F` 为 km²，`Δt` 为小时。率定前请确认 `observe.txt` 的流量与模拟输出逐时段对齐。
+
+马斯京根参数 `KE` 使用小时，`XE` 取 0 至 0.5。模型根据 `KE`、`XE` 和 `Δt` 选择满足非负演算系数的整数分段数。没有可用分段时，优化程序会报告这组参数并以非零状态退出。重新核对时段长及率定参数范围后再运行。
+
+可以先独立运行率定器调用的同一个 `XAJ(Path)`，验证一组给定的输入。在 VS 2022 的 x64 Native Tools 命令提示符中，从仓库根目录执行以下命令。请将末行的目录替换为存放五个输入文件的算例副本，结果会写入该目录的 `Q.txt`。
+
+```bat
+msbuild XAJ+SCEUA.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+pushd x64\Release
+cl /nologo /EHsc /MD /O2 /std:c++20 /Fe:embedded_xaj.exe ..\..\tests\embedded_xaj.cpp ..\..\XAJ\*.cpp
+popd
+x64\Release\embedded_xaj.exe "C:\case\hourly"
+```
+
 # 技术路线
 
 将新安江模型嵌入SCE-UA算法中，主要在`functn()`函数中实现以下三步：
