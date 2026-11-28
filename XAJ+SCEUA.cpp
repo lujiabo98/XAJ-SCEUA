@@ -1,6 +1,8 @@
 ﻿// XAJ+SCEUA.cpp : 此文件包含 "main" 函数。程序执行将在此处开始并结束。
 // 2022/2/28 实现SCE-UA算法率定新安江模型
 
+#include <ctime>
+#include <exception>
 #include <iostream>
 
 #include "./SCEUA/SCEUA.h"
@@ -12,7 +14,15 @@ int main(int argc, char* argv[])
 
 	clock_t timeBegin = clock();
 
-	optimization.Optimize();
+	try
+	{
+		optimization.Optimize();
+	}
+	catch (const std::exception& error)
+	{
+		std::cerr << "XAJ-SCEUA: " << error.what() << std::endl;
+		return 1;
+	}
 
 	clock_t timeEnd = clock();
 
